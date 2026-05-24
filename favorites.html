@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的收藏</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .page {
+      width: 375px;
+      min-height: 812px;
+      background: var(--bg-page);
+      position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: block;
+    }
+
+    .nail-card {
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: all 0.25s;
+      break-inside: avoid;
+      margin-bottom: 12px;
+    }
+
+    .nail-card:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .nail-card:active {
+      transform: scale(0.97);
+    }
+
+    .nail-img {
+      width: 100%;
+      aspect-ratio: 3/4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .heart-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s;
+      z-index: 2;
+    }
+
+    .heart-btn:hover {
+      transform: scale(1.2);
+    }
+
+    .heart-btn:active {
+      transform: scale(0.9);
+    }
+
+    .heart-btn.liked svg {
+      fill: #ef4444;
+      color: #ef4444;
+    }
+
+    .heart-btn.liked {
+      animation: heart-pop 0.3s ease;
+    }
+
+    @keyframes heart-pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+      100% { transform: scale(1); }
+    }
+
+    .nav-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 48px 16px 12px;
+      flex-shrink: 0;
+      background: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.8);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.9);
+    }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 20px 140px;
+      text-align: center;
+      min-height: 400px;
+    }
+
+    .empty-icon {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f3e8ff, #fce7f3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .skeleton-card {
+      background: #f5f5f5;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .skeleton-img {
+      width: 100%;
+      aspect-ratio: 3/4;
+      background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+      background-size: 200% 100%;
+      animation: skeleton-loading 1.5s ease-in-out infinite;
+    }
+
+    .skeleton-content {
+      padding: 12px;
+    }
+
+    .skeleton-title {
+      height: 16px;
+      background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+      background-size: 200% 100%;
+      animation: skeleton-loading 1.5s ease-in-out infinite;
+      border-radius: 4px;
+      width: 60%;
+      margin-bottom: 8px;
+    }
+
+    .skeleton-price {
+      height: 20px;
+      background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+      background-size: 200% 100%;
+      animation: skeleton-loading 1.5s ease-in-out infinite;
+      border-radius: 4px;
+      width: 30%;
+    }
+
+    @keyframes skeleton-loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+  </style>
+</head>
+<body style="background: #1a1a2e; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: auto;">
+  <div class="page">
+
+    <!-- 顶部导航 -->
+    <div class="nav-header">
+      <button class="nav-btn" onclick="goBack()">
+        <svg class="icon icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+      </button>
+      <span style="font-size: 18px; font-weight: 600; color: var(--text-primary);">我的收藏</span>
+      <button class="nav-btn" onclick="refreshFavorites()">
+        <svg class="icon icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+      </button>
+    </div>
+
+    <!-- 收藏列表 -->
+    <div style="padding: 12px 16px 80px;" id="favoritesList"></div>
+
+    <!-- 底部Tab栏 -->
+    <div class="tab-bar" style="position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 375px; z-index: 20; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);">
+      <a href="./feed.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>首页</span>
+      </a>
+      <a href="./nearby.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>发现</span>
+      </a>
+      <a href="./ai-tryon.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+        <span>AI试戴</span>
+      </a>
+      <a href="./profile.html" class="tab-item active">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+        <span>我的</span>
+      </a>
+    </div>
+
+  </div>
+
+  <script src="./js/app.js"></script>
+  <script src="./js/icon-replacer.js"></script>
+  <script>
+    // 模拟后端 API 数据
+    const API = {
+      // 获取收藏列表
+      async getFavorites() {
+        // 模拟网络延迟
+        return new Promise((resolve) => {
+          setTimeout(() => {
+            // 从本地存储获取收藏数据
+            const favorites = NailApp.store.state.favorites || [];
+            resolve(favorites);
+          }, 800);
+        });
+      },
+
+      // 取消收藏
+      async removeFavorite(nailId) {
+        return new Promise((resolve) => {
+          setTimeout(() => {
+            NailApp.store.setFavorite(nailId, false);
+            resolve({ success: true });
+          }, 300);
+        });
+      }
+    };
+
+    // 渲染骨架屏
+    function renderSkeleton() {
+      document.getElementById('favoritesList').innerHTML = `
+        <div class="skeleton-card">
+          <div class="skeleton-img"></div>
+          <div class="skeleton-content">
+            <div class="skeleton-title"></div>
+            <div class="skeleton-price"></div>
+          </div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-img"></div>
+          <div class="skeleton-content">
+            <div class="skeleton-title"></div>
+            <div class="skeleton-price"></div>
+          </div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-img"></div>
+          <div class="skeleton-content">
+            <div class="skeleton-title"></div>
+            <div class="skeleton-price"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 渲染收藏列表
+    function renderFavorites(favorites) {
+      const container = document.getElementById('favoritesList');
+
+      if (!favorites || favorites.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg class="icon icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--brand-primary);"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            </div>
+            <h3 style="font-size: 18px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">还没有收藏</h3>
+            <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 20px;">去首页发现更多美甲款式吧</p>
+            <button class="btn-primary" onclick="goToFeed()">
+              去逛逛
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = favorites.map(nail => `
+        <div class="nail-card" onclick="viewDetail('${nail.id}')">
+          <div class="nail-img" style="background: ${nail.color}; height: ${nail.h || 180}px;">
+            <button class="heart-btn liked" onclick="event.stopPropagation(); removeFavorite('${nail.id}', this)">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #ef4444;"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            </button>
+          </div>
+          <div style="padding: 10px 12px;">
+            <p style="font-size: 13px; font-weight: 500; color: var(--brand-primary);">${nail.name}</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+              <span style="font-size: 15px; font-weight: 700; color: var(--text-primary);">¥${nail.price}</span>
+              <span style="font-size: 11px; color: var(--text-placeholder);">♥ ${nail.likes || 0}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 加载收藏数据
+    async function loadFavorites() {
+      renderSkeleton();
+
+      try {
+        const favorites = await API.getFavorites();
+        renderFavorites(favorites);
+      } catch (error) {
+        console.error('加载收藏失败:', error);
+        NailApp.Modal.show({
+          title: '加载失败',
+          content: '<p style="text-align: center;">加载收藏列表失败，请稍后重试</p>',
+          buttons: [{ text: '我知道了', type: 'primary' }]
+        });
+      }
+    }
+
+    // 取消收藏
+    async function removeFavorite(nailId, btnElement) {
+      try {
+        await API.removeFavorite(nailId);
+        btnElement.classList.remove('liked');
+        btnElement.querySelector('svg').setAttribute('fill', 'none');
+        btnElement.querySelector('svg').setAttribute('color', 'var(--text-placeholder)');
+
+        // 重新加载列表
+        await loadFavorites();
+        NailApp.Toast.success('已取消收藏');
+      } catch (error) {
+        console.error('取消收藏失败:', error);
+        NailApp.Toast.error('操作失败，请重试');
+      }
+    }
+
+    // 查看详情
+    function viewDetail(nailId) {
+      NailApp.Toast.info('正在打开详情...');
+      setTimeout(() => {
+        window.location.href = `./feed.html?detail=${nailId}`;
+      }, 500);
+    }
+
+    // 刷新收藏
+    function refreshFavorites() {
+      loadFavorites();
+      NailApp.Loading.show('正在刷新...');
+      setTimeout(() => {
+        NailApp.Loading.hide();
+      }, 800);
+    }
+
+    // 返回
+    function goBack() {
+      window.location.href = './profile.html';
+    }
+
+    // 去首页
+    function goToFeed() {
+      window.location.href = './feed.html';
+    }
+
+    // 页面加载
+    document.addEventListener('DOMContentLoaded', loadFavorites);
+
+    // 监听收藏状态变化
+    NailApp.store.subscribe((key, value) => {
+      if (key === 'favorites') {
+        loadFavorites();
+      }
+    });
+  </script>
+</body>
+</html>

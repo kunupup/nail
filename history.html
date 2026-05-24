@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>试戴历史</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .page {
+      width: 375px;
+      min-height: 812px;
+      background: var(--bg-page);
+      position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: block;
+    }
+
+    .history-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      gap: 12px;
+    }
+
+    .history-card:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .history-card:active {
+      transform: scale(0.98);
+    }
+
+    .history-thumb {
+      width: 80px;
+      height: 80px;
+      border-radius: 12px;
+      background-size: cover;
+      background-position: center;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .history-thumb::after {
+      content: 'AI';
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: var(--brand-gradient);
+      color: #fff;
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .history-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .history-date {
+      font-size: 11px;
+      color: var(--text-placeholder);
+      margin-bottom: 4px;
+    }
+
+    .history-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .history-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .history-btn {
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .history-btn-primary {
+      background: var(--brand-gradient);
+      color: #fff;
+    }
+
+    .history-btn-primary:hover {
+      box-shadow: 0 2px 8px rgba(186, 144, 198, 0.3);
+    }
+
+    .history-btn-secondary {
+      background: #f5f5f5;
+      color: var(--text-primary);
+    }
+
+    .history-btn-secondary:hover {
+      background: #e5e5e5;
+    }
+
+    .nav-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 48px 16px 12px;
+      flex-shrink: 0;
+      background: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.8);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.9);
+    }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 20px 140px;
+      text-align: center;
+      min-height: 400px;
+    }
+
+    .empty-icon {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #e0f2fe, #c4b5fd);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .skeleton-card {
+      background: #f5f5f5;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .skeleton-thumb {
+      width: 80px;
+      height: 80px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+      background-size: 200% 100%;
+      animation: skeleton-loading 1.5s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    .skeleton-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .skeleton-title {
+      height: 14px;
+      background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+      background-size: 200% 100%;
+      animation: skeleton-loading 1.5s ease-in-out infinite;
+      border-radius: 4px;
+      width: 70%;
+      margin-bottom: 8px;
+    }
+
+    .skeleton-meta {
+      height: 12px;
+      background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+      background-size: 200% 100%;
+      animation: skeleton-loading 1.5s ease-in-out infinite;
+      border-radius: 4px;
+      width: 40%;
+    }
+
+    @keyframes skeleton-loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+  </style>
+</head>
+<body style="background: #1a1a2e; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: auto;">
+  <div class="page">
+
+    <!-- 顶部导航 -->
+    <div class="nav-header">
+      <button class="nav-btn" onclick="goBack()">
+        <svg class="icon icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+      </button>
+      <span style="font-size: 18px; font-weight: 600; color: var(--text-primary);">试戴历史</span>
+      <button class="nav-btn" onclick="refreshHistory()">
+        <svg class="icon icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+      </button>
+    </div>
+
+    <!-- 历史记录列表 -->
+    <div style="padding: 12px 16px 80px;" id="historyList"></div>
+
+    <!-- 底部Tab栏 -->
+    <div class="tab-bar" style="position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 375px; z-index: 20; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);">
+      <a href="./feed.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>首页</span>
+      </a>
+      <a href="./nearby.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>发现</span>
+      </a>
+      <a href="./ai-tryon.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+        <span>AI试戴</span>
+      </a>
+      <a href="./profile.html" class="tab-item active">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+        <span>我的</span>
+      </a>
+    </div>
+
+  </div>
+
+  <script src="./js/app.js"></script>
+  <script src="./js/icon-replacer.js"></script>
+  <script>
+    // 模拟后端 API 数据
+    const API = {
+      // 获取试戴历史
+      async getHistory() {
+        return new Promise((resolve) => {
+          setTimeout(() => {
+            const history = NailApp.store.state.tryOnHistory || [];
+            resolve(history);
+          }, 800);
+        });
+      },
+
+      // 删除历史记录
+      async deleteHistory(id) {
+        return new Promise((resolve) => {
+          setTimeout(() => {
+            const history = NailApp.store.state.tryOnHistory;
+            const newHistory = history.filter(h => h.id !== id);
+            NailApp.store.state.tryOnHistory = newHistory;
+            NailApp.store.save();
+            resolve({ success: true });
+          }, 300);
+        });
+      }
+    };
+
+    // 渲染骨架屏
+    function renderSkeleton() {
+      document.getElementById('historyList').innerHTML = `
+        <div class="skeleton-card">
+          <div class="skeleton-thumb"></div>
+          <div class="skeleton-content">
+            <div class="skeleton-title"></div>
+            <div class="skeleton-meta"></div>
+          </div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-thumb"></div>
+          <div class="skeleton-content">
+            <div class="skeleton-title"></div>
+            <div class="skeleton-meta"></div>
+          </div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-thumb"></div>
+          <div class="skeleton-content">
+            <div class="skeleton-title"></div>
+            <div class="skeleton-meta"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 格式化日期
+    function formatDate(date) {
+      const d = new Date(date);
+      const now = new Date();
+      const diff = now - d;
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+      if (days === 0) return '今天';
+      if (days === 1) return '昨天';
+      if (days < 7) return `${days}天前`;
+      return `${d.getMonth() + 1}月${d.getDate()}日`;
+    }
+
+    // 渲染历史列表
+    function renderHistory(historyData) {
+      const container = document.getElementById('historyList');
+
+      if (!historyData || historyData.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg class="icon icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--brand-primary);"><path d="M12 8v4l3 3"/><path d="M16 13a5 5 0 0 1-7.54 4.22l-.55.55"/><path d="M8.5 18a5 5 0 0 1-7.54-4.22l-.55-.55"/><path d="M18.45 5.5 15.9 2.95 16 3"/><path d="M5.55 5.5 8.1 2.95 8 3"/><circle cx="12" cy="3" r="1"/></svg>
+            </div>
+            <h3 style="font-size: 18px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">还没有试戴记录</h3>
+            <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 20px;">去 AI 试戴体验一下吧</p>
+            <button class="btn-primary" onclick="goToTryOn()">
+              去试戴
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = historyData.map(item => `
+        <div class="history-card" onclick="viewDetail('${item.id}')">
+          <div class="history-thumb" style="background: ${item.gradient};"></div>
+          <div class="history-content">
+            <div>
+              <div class="history-date">${formatDate(item.date)}</div>
+              <div class="history-name">${item.styleName || '自定义款式'}</div>
+            </div>
+            <div class="history-actions">
+              <button class="history-btn history-btn-primary" onclick="event.stopPropagation(); tryAgain('${item.id}')">
+                再试戴
+              </button>
+              <button class="history-btn history-btn-secondary" onclick="event.stopPropagation(); deleteHistory('${item.id}')">
+                删除
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 加载历史数据
+    async function loadHistory() {
+      renderSkeleton();
+
+      try {
+        const historyData = await API.getHistory();
+        renderHistory(historyData);
+      } catch (error) {
+        console.error('加载历史失败:', error);
+        NailApp.Modal.show({
+          title: '加载失败',
+          content: '<p style="text-align: center;">加载历史记录失败，请稍后重试</p>',
+          buttons: [{ text: '我知道了', type: 'primary' }]
+        });
+      }
+    }
+
+    // 查看详情
+    function viewDetail(id) {
+      NailApp.store.state.selectedHistoryId = id;
+      window.location.href = './tryon-result.html';
+    }
+
+    // 再试戴
+    function tryAgain(id) {
+      const history = NailApp.store.state.tryOnHistory.find(h => h.id === id);
+      if (history && history.styleId) {
+        NailApp.store.state.selectedStyle = {
+          id: history.styleId,
+          name: history.styleName,
+          gradient: history.gradient
+        };
+        window.location.href = './tryon-result.html';
+      } else {
+        window.location.href = './ai-tryon.html';
+      }
+    }
+
+    // 删除历史
+    async function deleteHistory(id) {
+      try {
+        await API.deleteHistory(id);
+        await loadHistory();
+        NailApp.Toast.success('已删除记录');
+      } catch (error) {
+        console.error('删除失败:', error);
+        NailApp.Toast.error('操作失败，请重试');
+      }
+    }
+
+    // 刷新历史
+    function refreshHistory() {
+      loadHistory();
+      NailApp.Loading.show('正在刷新...');
+      setTimeout(() => {
+        NailApp.Loading.hide();
+      }, 800);
+    }
+
+    // 返回
+    function goBack() {
+      window.location.href = './profile.html';
+    }
+
+    // 去试戴
+    function goToTryOn() {
+      window.location.href = './ai-tryon.html';
+    }
+
+    // 页面加载
+    document.addEventListener('DOMContentLoaded', loadHistory);
+
+    // 监听历史状态变化
+    NailApp.store.subscribe((key, value) => {
+      if (key === 'tryOnHistory') {
+        loadHistory();
+      }
+    });
+  </script>
+</body>
+</html>

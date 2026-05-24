@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .page {
+      width: 375px;
+      min-height: 812px;
+      background: var(--bg-page);
+      position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: block;
+    }
+
+    .profile-header {
+      background: var(--brand-gradient);
+      padding: 44px 20px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .profile-header::before {
+      content: '';
+      position: absolute;
+      top: -30px;
+      right: -30px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.8);
+      overflow: hidden;
+      background: linear-gradient(135deg, #f0abfc, #c4b5fd);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+    }
+
+    .stat-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-around;
+      box-shadow: var(--shadow-card);
+      margin: 8px 16px 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .stat-item {
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .stat-item:hover {
+      transform: scale(1.05);
+    }
+
+    .menu-section {
+      background: #fff;
+      border-radius: 16px;
+      margin: 16px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 16px 20px;
+      gap: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+      border-bottom: 1px solid #f5f5f5;
+    }
+
+    .menu-item:last-child {
+      border-bottom: none;
+    }
+
+    .menu-item:hover {
+      background: var(--bg-purple-light);
+    }
+
+    .menu-item:active {
+      background: #f3e8ff;
+    }
+
+    .menu-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rec-item {
+      width: 100px;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .rec-item:hover {
+      transform: translateY(-2px);
+    }
+
+    .rec-item:active {
+      transform: scale(0.95);
+    }
+
+    .rec-image {
+      width: 100px;
+      height: 100px;
+      border-radius: 12px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rec-tag {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      font-size: 9px;
+      background: var(--brand-primary);
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 0 16px;
+    }
+
+    .rec-swiper {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 0 16px;
+      padding-bottom: 8px;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .rec-swiper::-webkit-scrollbar {
+      display: none;
+    }
+
+    .edit-btn {
+      height: 32px;
+      padding: 0 12px;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.25);
+      border: none;
+      color: #fff;
+      backdrop-filter: blur(4px);
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .edit-btn:hover {
+      background: rgba(255, 255, 255, 0.35);
+    }
+  </style>
+</head>
+<body style="background: #1a1a2e; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: auto;">
+  <div class="page">
+
+    <!-- 头部用户信息 -->
+    <div class="profile-header">
+      <div style="display: flex; align-items: center; gap: 14px; position: relative; z-index: 1;">
+        <div class="avatar">
+          <i class="hgi hgi-stroke hgi-user" style="font-size: 28px; color: rgba(255,255,255,0.8);"></i>
+        </div>
+        <div style="flex: 1; min-width: 0;">
+          <h2 style="font-size: 20px; font-weight: 700; color: #fff;" id="userName">美甲达人小美</h2>
+          <div style="display: flex; align-items: center; gap: 4px; margin-top: 4px;">
+            <i class="hgi hgi-stroke hgi-diamond-02" style="font-size: 12px; color: rgba(255,255,255,0.9);"></i>
+            <span style="font-size: 12px; color: rgba(255,255,255,0.85);">LV.3 时尚探索者</span>
+          </div>
+          <div style="margin-top: 6px; font-size: 12px; color: rgba(255,255,255,0.75);" id="userPersonality">
+            <i class="hgi hgi-stroke hgi-magic-sparkles" style="font-size: 11px;"></i> 优雅气质型
+          </div>
+        </div>
+        <button class="edit-btn" onclick="editProfile()">
+          <i class="hgi hgi-stroke hgi-edit-02" style="font-size: 12px;"></i> 编辑
+        </button>
+      </div>
+    </div>
+
+    <!-- 数据统计 -->
+    <div class="stat-card">
+      <div class="stat-item" onclick="navigateToFavorites()">
+        <div style="font-size: 22px; font-weight: 700; color: var(--text-primary);" id="favCount">28</div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">收藏款式</div>
+      </div>
+      <div style="width: 1px; background: #f0f0f0;"></div>
+      <div class="stat-item" onclick="navigateToHistory()">
+        <div style="font-size: 22px; font-weight: 700; color: var(--text-primary);" id="historyCount">15</div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">试戴记录</div>
+      </div>
+      <div style="width: 1px; background: #f0f0f0;"></div>
+      <div class="stat-item" onclick="navigateToCustom()">
+        <div style="font-size: 22px; font-weight: 700; color: var(--text-primary);" id="customCount">6</div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">定制作品</div>
+      </div>
+    </div>
+
+    <!-- 功能菜单 -->
+    <div class="menu-section">
+      <div class="menu-item" onclick="navigateToFavorites()">
+        <div class="menu-icon" style="background: #fee2e2;">
+          <i class="hgi hgi-stroke hgi-heart" style="font-size: 18px; color: #ef4444;"></i>
+        </div>
+        <span style="flex: 1; font-size: 15px; font-weight: 500; color: var(--text-primary);">我的收藏</span>
+        <span style="font-size: 12px; color: var(--text-placeholder); margin-right: 8px;" id="favCountMenu">28</span>
+        <i class="hgi hgi-stroke hgi-arrow-right-01" style="font-size: 14px; color: var(--text-placeholder);"></i>
+      </div>
+      <div class="menu-item" onclick="navigateToHistory()">
+        <div class="menu-icon" style="background: #e0f2fe;">
+          <i class="hgi hgi-stroke hgi-clock-01" style="font-size: 18px; color: #0284c7;"></i>
+        </div>
+        <span style="flex: 1; font-size: 15px; font-weight: 500; color: var(--text-primary);">试戴历史</span>
+        <i class="hgi hgi-stroke hgi-arrow-right-01" style="font-size: 14px; color: var(--text-placeholder);"></i>
+      </div>
+      <div class="menu-item" onclick="navigateToCustom()">
+        <div class="menu-icon" style="background: #ede9fe;">
+          <i class="hgi hgi-stroke hgi-magic-sparkles" style="font-size: 18px; color: #9333ea;"></i>
+        </div>
+        <span style="flex: 1; font-size: 15px; font-weight: 500; color: var(--text-primary);">AI定制作品</span>
+        <i class="hgi hgi-stroke hgi-arrow-right-01" style="font-size: 14px; color: var(--text-placeholder);"></i>
+      </div>
+      <div class="menu-item" onclick="navigateToPersonality()">
+        <div class="menu-icon" style="background: #fce7f3;">
+          <i class="hgi hgi-stroke hgi-sparkles" style="font-size: 18px; color: #BA90C6;"></i>
+        </div>
+        <span style="flex: 1; font-size: 15px; font-weight: 500; color: var(--text-primary);">美甲人格档案</span>
+        <span class="menu-badge" style="display: none;" id="personalityBadge">NEW</span>
+        <i class="hgi hgi-stroke hgi-arrow-right-01" style="font-size: 14px; color: var(--text-placeholder);"></i>
+      </div>
+    </div>
+
+    <!-- 更多功能 -->
+    <div class="menu-section">
+      <div class="menu-item" onclick="showNotifications()">
+        <div class="menu-icon" style="background: #fef3c7;">
+          <i class="hgi hgi-stroke hgi-notification-03" style="font-size: 18px; color: #d97706;"></i>
+        </div>
+        <span style="flex: 1; font-size: 15px; font-weight: 500; color: var(--text-primary);">消息通知</span>
+        <span class="menu-badge" id="notificationBadge">3</span>
+        <i class="hgi hgi-stroke hgi-arrow-right-01" style="font-size: 14px; color: var(--text-placeholder);"></i>
+      </div>
+      <div class="menu-item" onclick="showSettings()">
+        <div class="menu-icon" style="background: #f1f5f9;">
+          <i class="hgi hgi-stroke hgi-settings-01" style="font-size: 18px; color: #64748b;"></i>
+        </div>
+        <span style="flex: 1; font-size: 15px; font-weight: 500; color: var(--text-primary);">设置</span>
+        <i class="hgi hgi-stroke hgi-arrow-right-01" style="font-size: 14px; color: var(--text-placeholder);"></i>
+      </div>
+      <div class="menu-item" onclick="showAbout()">
+        <div class="menu-icon" style="background: #dcfce7;">
+          <i class="hgi hgi-stroke hgi-info-circle" style="font-size: 18px; color: #16a34a;"></i>
+        </div>
+        <span style="flex: 1; font-size: 15px; font-weight: 500; color: var(--text-primary);">关于智甲星选</span>
+        <i class="hgi hgi-stroke hgi-arrow-right-01" style="font-size: 14px; color: var(--text-placeholder);"></i>
+      </div>
+    </div>
+
+    <!-- 推荐新款式 -->
+    <div style="padding: 0 16px 100px;">
+      <div class="section-header">
+        <span style="font-size: 15px; font-weight: 600; color: var(--text-primary);">
+          <i class="hgi hgi-stroke hgi-sparkles" style="font-size: 14px; color: var(--brand-secondary);"></i>
+          为你推荐的新款式
+        </span>
+        <span style="font-size: 12px; color: var(--text-placeholder); cursor: pointer;" onclick="showMoreRecommendations()">更多 ›</span>
+      </div>
+      <div class="rec-swiper" id="recommendationsList"></div>
+    </div>
+
+    <!-- 底部Tab栏 -->
+    <div class="tab-bar" style="position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 375px; z-index: 20; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);">
+      <a href="./feed.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>首页</span>
+      </a>
+      <a href="./nearby.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>发现</span>
+      </a>
+      <a href="./ai-tryon.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M9 3v4"/><path d="M5 7h4"/><path d="M19 17v4"/><path d="M23 17v4"/><path d="M19 21h4"/></svg>
+        <span>AI试戴</span>
+      </a>
+      <a href="./profile.html" class="tab-item active">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+        <span>我的</span>
+      </a>
+    </div>
+
+    <!-- 徽章样式 -->
+    <style>
+      .menu-badge {
+        background: #FF4444;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 600;
+        padding: 2px 6px;
+        border-radius: 10px;
+        min-width: 18px;
+        text-align: center;
+      }
+    </style>
+
+  </div>
+
+  <script src="./js/app.js"></script>
+  <script src="./js/icon-replacer.js"></script>
+  <script>
+    // 推荐款式数据
+    const recommendations = [
+      { name: '星河璀璨', gradient: 'linear-gradient(135deg,#c4b5fd,#818cf8)', likes: 326, isNew: true },
+      { name: '梦幻蝶影', gradient: 'linear-gradient(135deg,#fbcfe8,#f0abfc)', likes: 278, isNew: true },
+      { name: '甜心物语', gradient: 'linear-gradient(135deg,#fde68a,#fca5a5)', likes: 189, isNew: true },
+      { name: '冰透果冻', gradient: 'linear-gradient(135deg,#a7f3d0,#6ee7b7)', likes: 412, isNew: false },
+      { name: '复古琥珀', gradient: 'linear-gradient(135deg,#fbbf24,#d97706)', likes: 203, isNew: false },
+      { name: '银河碎钻', gradient: 'linear-gradient(135deg,#e2e8f0,#a78bfa)', likes: 156, isNew: false }
+    ];
+
+    // 渲染推荐列表
+    function renderRecommendations() {
+      const list = document.getElementById('recommendationsList');
+      list.innerHTML = recommendations.map(item => `
+        <div class="rec-item" style="scroll-snap-align: center;" onclick="viewRecommendation('${item.name}')">
+          <div class="rec-image" style="background: ${item.gradient};">
+            ${item.isNew ? '<span class="rec-tag">NEW</span>' : ''}
+            <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;">
+              <i class="hgi hgi-stroke hgi-nail-polish" style="font-size: 24px; color: rgba(255,255,255,0.5);"></i>
+            </div>
+          </div>
+          <p style="font-size: 12px; color: var(--text-primary); margin-top: 8px; font-weight: 500; text-align: center;">${item.name}</p>
+          <p style="font-size: 11px; color: #ef4444; text-align: center;">♥ ${item.likes}</p>
+        </div>
+      `).join('');
+    }
+
+    // 更新用户数据
+    function updateUserData() {
+      const store = NailApp.store.state;
+
+      // 更新用户信息
+      if (store.user.name) {
+        document.getElementById('userName').textContent = store.user.name;
+      }
+
+      // 更新美甲人格
+      if (store.questionnaireResults) {
+        const personality = store.questionnaireResults.personality;
+        document.getElementById('userPersonality').innerHTML =
+          `<i class="hgi hgi-stroke hgi-sparkles" style="font-size: 11px;"></i> ${personality.name}`;
+        document.getElementById('personalityBadge').style.display = 'none';
+      }
+
+      // 更新统计数据
+      const favCount = store.favorites.length;
+      const historyCount = store.tryOnHistory.length;
+
+      document.getElementById('favCount').textContent = favCount;
+      document.getElementById('favCountMenu').textContent = favCount;
+      document.getElementById('historyCount').textContent = historyCount;
+
+      // 隐藏未读通知徽章
+      document.getElementById('notificationBadge').style.display = 'none';
+    }
+
+    // 导航函数
+    function navigateToFavorites() {
+      window.location.href = './favorites.html';
+    }
+
+    function navigateToHistory() {
+      window.location.href = './history.html';
+    }
+
+    function navigateToCustom() {
+      NailApp.Toast.info('正在打开定制作品...');
+    }
+
+    function navigateToPersonality() {
+      const results = NailApp.store.state.questionnaireResults;
+      if (results) {
+        window.location.href = './results.html';
+      } else {
+        NailApp.Modal.show({
+          title: '完成美甲风格测试',
+          content: '<p>你还没有完成美甲风格测试，现在开始？</p>',
+          buttons: [
+            { text: '暂不', type: 'secondary' },
+            { text: '开始测试', type: 'primary', onClick: () => {
+              window.location.href = './questionnaire.html';
+            }}
+          ]
+        });
+      }
+    }
+
+    function showNotifications() {
+      NailApp.Modal.show({
+        title: '消息通知',
+        content: '<p style="padding: 20px 0; text-align: center; color: var(--text-secondary);">暂无新消息</p>',
+        buttons: [{ text: '我知道了', type: 'primary' }]
+      });
+    }
+
+    function showSettings() {
+      NailApp.Modal.show({
+        title: '设置',
+        content: '<p style="padding: 20px 0; text-align: center;">设置功能开发中...</p>',
+        buttons: [{ text: '我知道了', type: 'primary' }]
+      });
+    }
+
+    function showAbout() {
+      NailApp.Modal.show({
+        title: '关于智甲星选',
+        content: '<p style="padding: 20px 0; text-align: center;">智甲星选 v1.0.0<br>AI美甲智能推荐与虚拟试戴平台</p>',
+        buttons: [{ text: '我知道了', type: 'primary' }]
+      });
+    }
+
+    function editProfile() {
+      NailApp.Modal.show({
+        title: '编辑资料',
+        content: '<p style="padding: 20px 0; text-align: center;">编辑功能开发中...</p>',
+        buttons: [{ text: '我知道了', type: 'primary' }]
+      });
+    }
+
+    function viewRecommendation(name) {
+      NailApp.Toast.info(`正在打开${name}详情...`);
+      setTimeout(() => window.location.href = './feed.html', 500);
+    }
+
+    function showMoreRecommendations() {
+      NailApp.Toast.info('正在加载更多推荐...');
+    }
+
+    // 页面加载初始化
+    document.addEventListener('DOMContentLoaded', () => {
+      renderRecommendations();
+      updateUserData();
+
+      // 监听状态变化
+      NailApp.store.subscribe((key, value) => {
+        if (key === 'favorites' || key === 'tryOnHistory' || key === 'questionnaireResults') {
+          updateUserData();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

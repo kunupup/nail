@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI试戴</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .page {
+      width: 375px;
+      min-height: 812px;
+      background: linear-gradient(180deg, #f3e8ff 0%, #fdf4ff 30%, #faf5ff 100%);
+      position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: block;
+    }
+
+    .upload-zone {
+      border: 2px dashed rgba(186, 144, 198, 0.4);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(8px);
+      transition: all 0.3s;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .upload-zone:hover {
+      border-color: var(--brand-primary);
+      background: rgba(255, 255, 255, 0.8);
+      box-shadow: 0 4px 20px rgba(186, 144, 198, 0.15);
+    }
+
+    .upload-zone:active {
+      transform: scale(0.98);
+    }
+
+    .upload-zone.drag-over {
+      border-color: var(--brand-primary);
+      background: #faf5ff;
+    }
+
+    .style-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .style-thumb:hover {
+      border-color: var(--brand-primary);
+      transform: scale(1.05);
+    }
+
+    .style-thumb.active {
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 2px rgba(186, 144, 198, 0.3);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 20px;
+    }
+
+    .nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.8);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.9);
+    }
+
+    .preview-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 18px;
+    }
+
+    .remove-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      background: rgba(0, 0, 0, 0.6);
+      border: none;
+      border-radius: 50%;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .upload-zone:hover .remove-btn {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body style="background: #1a1a2e; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: auto;">
+  <div class="page">
+
+    <!-- 顶部导航 -->
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 48px 16px 12px; flex-shrink: 0;">
+      <button class="nav-btn" onclick="history.back()">
+        <i class="hgi hgi-stroke hgi-arrow-left" style="font-size: 18px; color: var(--text-secondary);"></i>
+      </button>
+      <span style="font-size: 18px; font-weight: 600; color: var(--text-primary);">AI试戴</span>
+      <button class="nav-btn">
+        <i class="hgi hgi-stroke hgi-help-circle" style="font-size: 18px; color: var(--text-secondary);"></i>
+      </button>
+    </div>
+
+    <!-- 上传区域 -->
+    <div class="glass-card" style="margin: 0 16px; padding: 32px 24px;">
+      <div class="upload-zone" style="padding: 40px 20px; text-align: center;" onclick="document.getElementById('fileInput').click()" id="uploadZone">
+        <div style="width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #f3e8ff, #fce7f3); margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;">
+          <i class="hgi hgi-stroke hgi-camera" style="font-size: 28px; color: var(--brand-primary);"></i>
+        </div>
+        <p style="font-size: 14px; color: var(--text-primary); font-weight: 500;">上传手部照片，AI为你生成试戴效果</p>
+        <p style="font-size: 12px; color: var(--text-placeholder); margin-top: 4px;">支持JPG/PNG格式，建议光线明亮清晰</p>
+        <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleUpload(this)" />
+      </div>
+    </div>
+
+    <!-- 试戴效果示例 -->
+    <div style="padding: 20px 16px 0;">
+      <p style="font-size: 14px; font-weight: 500; color: var(--text-primary); text-align: center; margin-bottom: 12px;">
+        <i class="hgi hgi-stroke hgi-sparkles" style="font-size: 12px; color: var(--brand-secondary);"></i> 试戴效果示例
+      </p>
+      <div style="display: flex; gap: 12px; align-items: center; justify-content: center;">
+        <div style="flex: 1; border-radius: 12px; overflow: hidden; background: #f9f5ff; height: 120px; display: flex; align-items: center; justify-content: center; position: relative;">
+          <span style="position: absolute; top: 6px; left: 8px; font-size: 10px; background: rgba(255, 255, 255, 0.8); padding: 2px 6px; border-radius: 4px; color: var(--text-secondary);">试戴前</span>
+          <i class="hgi hgi-stroke hgi-hand" style="font-size: 36px; color: var(--text-placeholder);"></i>
+        </div>
+        <i class="hgi hgi-stroke hgi-arrow-right-01" style="font-size: 16px; color: var(--text-placeholder);"></i>
+        <div style="flex: 1; border-radius: 12px; overflow: hidden; background: #f9f5ff; height: 120px; display: flex; align-items: center; justify-content: center; position: relative;">
+          <span style="position: absolute; top: 6px; left: 8px; font-size: 10px; background: rgba(255, 255, 255, 0.8); padding: 2px 6px; border-radius: 4px; color: var(--brand-primary);">试戴后</span>
+          <i class="hgi hgi-stroke hgi-nail-polish" style="font-size: 36px; color: var(--brand-primary);"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- 推荐款式 -->
+    <div style="padding: 20px 16px 0;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <p style="font-size: 14px; font-weight: 500; color: var(--text-primary);">
+          <i class="hgi hgi-stroke hgi-sparkles" style="font-size: 12px; color: var(--brand-secondary);"></i> 推荐款式
+        </p>
+        <span style="font-size: 12px; color: var(--text-placeholder); cursor: pointer;" onclick="showMoreStyles()">查看更多 ›</span>
+      </div>
+      <div style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px;" id="styleList">
+        <div class="style-thumb active" style="background: linear-gradient(135deg, #e8a0bf, #ba90c6);"></div>
+        <div class="style-thumb" style="background: linear-gradient(135deg, #c4b5fd, #a78bfa);"></div>
+        <div class="style-thumb" style="background: linear-gradient(135deg, #fbcfe8, #f0abfc);"></div>
+        <div class="style-thumb" style="background: linear-gradient(135deg, #fde68a, #f0abfc);"></div>
+        <div class="style-thumb" style="background: linear-gradient(135deg, #a7f3d0, #c4b5fd);"></div>
+        <div class="style-thumb" style="background: linear-gradient(135deg, #fca5a5, #f0abfc);"></div>
+      </div>
+    </div>
+
+    <!-- 操作按钮 -->
+    <div style="padding: 20px 16px 0;">
+      <button class="btn-primary" style="width: 100%; height: 52px; font-size: 16px; border-radius: 26px; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="startCamera()">
+        <i class="hgi hgi-stroke hgi-camera"></i> 拍照上传
+      </button>
+      <div style="display: flex; gap: 12px; margin-top: 12px;">
+        <button class="btn-secondary" style="flex: 1; height: 44px; font-size: 14px; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 6px;">
+          <i class="hgi hgi-stroke hgi-image-02" style="font-size: 16px;"></i> 从相册选择
+        </button>
+        <button class="btn-secondary" style="flex: 1; height: 44px; font-size: 14px; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 6px;">
+          <i class="hgi hgi-stroke hgi-microphone-01" style="font-size: 16px;"></i> 语音定制
+        </button>
+      </div>
+    </div>
+
+    <!-- 私人定制 -->
+    <div style="padding: 20px 16px 70px;">
+      <p style="font-size: 14px; font-weight: 500; color: var(--text-primary); margin-bottom: 8px;">
+        <i class="hgi hgi-stroke hgi-sparkles" style="font-size: 12px; color: var(--brand-secondary);"></i> 私人定制
+      </p>
+      <div class="search-box" style="height: 48px; border-radius: 24px;">
+        <input type="text" placeholder="描述你想要的效果..." style="font-size: 14px;" />
+        <i class="hgi hgi-stroke hgi-magic-wand-01" style="font-size: 18px; color: var(--brand-primary); cursor: pointer;" onclick="startCustomDesign()"></i>
+      </div>
+    </div>
+
+    <!-- 底部Tab栏 -->
+    <div class="tab-bar" style="position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 375px; z-index: 20; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px);">
+      <a href="./feed.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>首页</span>
+      </a>
+      <a href="./nearby.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>发现</span>
+      </a>
+      <a href="./ai-tryon.html" class="tab-item active">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M9 3v4"/><path d="M5 7h4"/><path d="M19 17v4"/><path d="M23 17v4"/><path d="M19 21h4"/></svg>
+        <span>AI试戴</span>
+      </a>
+      <a href="./profile.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+        <span>我的</span>
+      </a>
+    </div>
+
+  </div>
+
+  <script src="./js/app.js"></script>
+  <script src="./js/icon-replacer.js"></script>
+  <script>
+    // 款式数据
+    const styleData = [
+      { id: 1, name: '极光猫眼', gradient: 'linear-gradient(135deg, #e8a0bf, #ba90c6)' },
+      { id: 2, name: '星空渐变', gradient: 'linear-gradient(135deg, #c4b5fd, #a78bfa)' },
+      { id: 3, name: '樱花法式', gradient: 'linear-gradient(135deg, #fbcfe8, #f0abfc)' },
+      { id: 4, name: '奶茶裸色', gradient: 'linear-gradient(135deg, #fde68a, #f0abfc)' },
+      { id: 5, name: '冰透果冻', gradient: 'linear-gradient(135deg, #a7f3d0, #c4b5fd)' },
+      { id: 6, name: '复古琥珀', gradient: 'linear-gradient(135deg, #fca5a5, #f0abfc)' }
+    ];
+
+    let selectedStyleId = 1;
+
+    // 样式选择
+    document.querySelectorAll('.style-thumb').forEach(thumb => {
+      thumb.addEventListener('click', function() {
+        document.querySelectorAll('.style-thumb').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        selectedStyleId = Array.from(this.parentNode.children).indexOf(this) + 1;
+      });
+    });
+
+    function handleUpload(input) {
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+          const uploadZone = document.getElementById('uploadZone');
+          uploadZone.innerHTML = `
+            <img src="${e.target.result}" class="preview-image" alt="预览图" />
+            <button class="remove-btn" onclick="event.stopPropagation(); removeImage()">
+              <i class="hgi hgi-stroke hgi-xmark"></i>
+            </button>
+          `;
+          uploadZone.style.padding = '0';
+        };
+
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function removeImage() {
+      const uploadZone = document.getElementById('uploadZone');
+      uploadZone.innerHTML = `
+        <div style="width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #f3e8ff, #fce7f3); margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;">
+          <i class="hgi hgi-stroke hgi-camera" style="font-size: 28px; color: var(--brand-primary);"></i>
+        </div>
+        <p style="font-size: 14px; color: var(--text-primary); font-weight: 500;">上传手部照片，AI为你生成试戴效果</p>
+        <p style="font-size: 12px; color: var(--text-placeholder); margin-top: 4px;">支持JPG/PNG格式，建议光线明亮清晰</p>
+        <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleUpload(this)" />
+      `;
+      uploadZone.style.padding = '40px 20px';
+      uploadZone.onclick = () => document.getElementById('fileInput').click();
+    }
+
+    function startCamera() {
+      NailApp.Toast.info('正在打开相机...');
+      setTimeout(() => {
+        document.getElementById('fileInput').click();
+      }, 500);
+    }
+
+    function showMoreStyles() {
+      NailApp.Toast.info('正在加载更多款式...');
+    }
+
+    function startCustomDesign() {
+      const description = document.querySelector('input').value;
+      if (!description.trim()) {
+        NailApp.Modal.show({
+          title: '提示',
+          content: '<p style="text-align: center;">请先描述你想要的效果</p>',
+          buttons: [{ text: '我知道了', type: 'primary' }]
+        });
+        return;
+      }
+      NailApp.Loading.show('AI正在根据你的描述生成设计方案...');
+      setTimeout(() => {
+        NailApp.Loading.hide();
+        NailApp.Modal.show({
+          title: '生成完成',
+          content: '<p style="text-align: center;">AI已为你生成了3个专属设计方案</p>',
+          buttons: [
+            { text: '重新生成', type: 'secondary' },
+            { text: '查看方案', type: 'primary', onClick: () => {
+              window.location.href = './tryon-result.html';
+            }}
+          ]
+        });
+      }, 2000);
+    }
+  </script>
+</body>
+</html>

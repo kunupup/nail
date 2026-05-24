@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>附近好店</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .page {
+      width: 375px;
+      min-height: 812px;
+      background: var(--bg-page);
+      position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 地图区域 */
+    .map-area {
+      background: linear-gradient(180deg, #faf5ff 0%, #f5f0fa 50%, #fefefe 100%);
+      position: relative;
+      border-radius: 16px;
+      margin: 0 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .map-pin {
+      position: absolute;
+      cursor: pointer;
+      transition: transform 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .map-pin:hover { transform: scale(1.2); }
+
+    .map-pin.active {
+      animation: pin-bounce 1s ease-in-out infinite;
+    }
+
+    @keyframes pin-bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .map-pin-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--brand-gradient);
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(186, 144, 198, 0.4);
+      border: 3px solid #fff;
+    }
+
+    .map-pin-icon i {
+      transform: rotate(45deg);
+      font-size: 18px;
+      color: #fff;
+    }
+
+    .map-pin-icon.store-pin {
+      background: #fff;
+      border: 2px solid var(--brand-primary);
+    }
+
+    .map-pin-icon.store-pin i {
+      color: var(--brand-primary);
+      font-size: 14px;
+    }
+
+    /* 当前位置标记 */
+    .current-location {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      background: #3b82f6;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+    }
+
+    .current-location::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      background: rgba(59, 130, 246, 0.2);
+      animation: location-pulse 2s infinite;
+    }
+
+    @keyframes location-pulse {
+      0% { transform: scale(1); opacity: 0.6; }
+      50% { transform: scale(1.5); opacity: 0; }
+      100% { transform: scale(1); opacity: 0; }
+    }
+
+    /* 搜索栏 */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 16px;
+      flex-shrink: 0;
+    }
+
+    .location-btn {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex-shrink: 0;
+      border: 1px solid #f0f0f0;
+    }
+
+    .location-btn:hover {
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    /* 筛选标签 */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      padding: 8px 16px;
+      flex-shrink: 0;
+      overflow-x: auto;
+    }
+
+    .filter-bar::-webkit-scrollbar { display: none; }
+
+    .filter-tag {
+      height: 36px;
+      border-radius: 18px;
+      padding: 0 16px;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #fff;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid #f0f0f0;
+    }
+
+    .filter-tag:hover {
+      border-color: var(--brand-primary);
+      color: var(--brand-primary);
+      background: var(--bg-purple-light);
+    }
+
+    .filter-tag.active {
+      background: var(--brand-gradient);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 2px 8px rgba(186, 144, 198, 0.3);
+    }
+
+    /* 店铺列表 */
+    .store-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 16px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .store-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: var(--shadow-card);
+      transition: all 0.2s;
+      cursor: pointer;
+      display: flex;
+      gap: 12px;
+      border: 1px solid rgba(186, 144, 198, 0.08);
+    }
+
+    .store-card:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+      border-color: rgba(186, 144, 198, 0.2);
+    }
+
+    .store-card:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .store-card.active {
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px rgba(186, 144, 198, 0.2);
+    }
+
+    .store-img {
+      width: 88px;
+      height: 88px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #f3e8ff, #c4b5fd);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .store-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .store-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .store-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .store-tag {
+      font-size: 10px;
+      color: var(--brand-primary);
+      background: var(--bg-purple-light);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 500;
+      border: 1px solid rgba(186, 144, 198, 0.2);
+    }
+
+    .store-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .rating {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 12px;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .rating i { color: #f59e0b; font-size: 12px; }
+
+    .divider {
+      color: var(--text-placeholder);
+    }
+
+    .distance {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .store-address {
+      font-size: 12px;
+      color: var(--text-placeholder);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .store-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+
+    .store-price {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--brand-primary);
+    }
+
+    .store-price span {
+      font-size: 11px;
+      color: var(--text-placeholder);
+      font-weight: 400;
+    }
+
+    .store-buttons {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      height: 28px;
+      border-radius: 14px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .btn-sm-primary {
+      background: var(--brand-gradient);
+      color: #fff;
+    }
+
+    .btn-sm-primary:hover {
+      box-shadow: 0 2px 8px rgba(186, 144, 198, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .btn-sm-primary:active {
+      transform: scale(0.95);
+    }
+
+    .btn-sm-secondary {
+      background: #fff;
+      color: var(--brand-primary);
+      border: 2px solid var(--brand-primary);
+    }
+
+    .btn-sm-secondary:hover {
+      background: var(--bg-purple-light);
+    }
+
+    .btn-sm-secondary:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body style="background: #1a1a2e; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: auto;">
+  <div class="page">
+
+    <!-- 搜索栏 -->
+    <div class="search-bar">
+      <div class="location-btn" onclick="changeLocation()">
+        <i class="hgi hgi-stroke hgi-map-pin" style="font-size: 14px; color: var(--brand-primary);"></i>
+        <span style="font-size: 14px; font-weight: 500; color: var(--text-primary);" id="currentCity">上海</span>
+        <i class="hgi hgi-stroke hgi-arrow-down-01" style="font-size: 10px; color: var(--text-secondary);"></i>
+      </div>
+      <div class="search-box" style="flex: 1;">
+        <i class="hgi hgi-stroke hgi-search-02" style="width: 16px; height: 16px; color: var(--text-placeholder);"></i>
+        <input type="text" placeholder="搜索门店、商圈" id="searchInput" oninput="handleSearch()" />
+      </div>
+    </div>
+
+    <!-- 地图区域 -->
+    <div class="map-area" style="height: 160px; flex-shrink: 0;">
+      <svg style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.12;" viewBox="0 0 343 160">
+        <path d="M0 50H343" stroke="#BA90C6" stroke-width="0.5"/>
+        <path d="M0 100H343" stroke="#BA90C6" stroke-width="0.5"/>
+        <path d="M60 0V160" stroke="#BA90C6" stroke-width="0.5"/>
+        <path d="M160 0V160" stroke="#BA90C6" stroke-width="0.5"/>
+        <path d="M260 0V160" stroke="#BA90C6" stroke-width="0.5"/>
+      </svg>
+
+      <!-- 商圈标签 -->
+      <span style="position: absolute; top: 12px; left: 12px; font-size: 10px; color: var(--text-secondary); font-weight: 500; background: rgba(255,255,255,0.7); padding: 2px 6px; border-radius: 4px;">静安寺商圈</span>
+      <span style="position: absolute; top: 12px; right: 12px; font-size: 10px; color: var(--text-secondary); font-weight: 500; background: rgba(255,255,255,0.7); padding: 2px 6px; border-radius: 4px;">人民广场</span>
+
+      <!-- 店铺标记 -->
+      <div class="map-pin" style="top: 40px; left: 50px;" data-store-id="1" onclick="selectStoreOnMap(1)">
+        <div class="map-pin-icon store-pin">
+          <i class="hgi hgi-stroke hgi-store-02"></i>
+        </div>
+      </div>
+      <div class="map-pin" style="top: 30px; left: 120px;" data-store-id="2" onclick="selectStoreOnMap(2)">
+        <div class="map-pin-icon store-pin">
+          <i class="hgi hgi-stroke hgi-store-02"></i>
+        </div>
+      </div>
+      <div class="map-pin" style="top: 60px; right: 60px;" data-store-id="3" onclick="selectStoreOnMap(3)">
+        <div class="map-pin-icon store-pin">
+          <i class="hgi hgi-stroke hgi-store-02"></i>
+        </div>
+      </div>
+
+      <!-- 当前位置 -->
+      <div class="current-location" style="top: 50px; left: 50%; transform: translateX(-50%);"></div>
+    </div>
+
+    <!-- 筛选标签 -->
+    <div class="filter-bar">
+      <div class="filter-tag active" onclick="setFilter(this, 'distance')">
+        <i class="hgi hgi-stroke hgi-route" style="font-size: 12px;"></i> 距离最近
+      </div>
+      <div class="filter-tag" onclick="setFilter(this, 'rating')">
+        <i class="hgi hgi-stroke hgi-star" style="font-size: 12px;"></i> 评分最高
+      </div>
+      <div class="filter-tag" onclick="setFilter(this, 'price-asc')">
+        <i class="hgi hgi-stroke hgi-money-bag-02" style="font-size: 12px;"></i> 价格最低
+      </div>
+      <div class="filter-tag" onclick="setFilter(this, 'services')">
+        <i class="hgi hgi-stroke hgi-list" style="font-size: 12px;"></i> 服务类型
+      </div>
+    </div>
+
+    <!-- 店铺列表 -->
+    <div class="store-list" id="storeList"></div>
+
+    <!-- 底部Tab栏 -->
+    <div class="tab-bar" style="position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 375px; z-index: 20; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);">
+      <a href="./feed.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>首页</span>
+      </a>
+      <a href="./nearby.html" class="tab-item active">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>发现</span>
+      </a>
+      <a href="./ai-tryon.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M9 3v4"/><path d="M5 7h4"/><path d="M19 17v4"/><path d="M23 17v4"/><path d="M19 21h4"/></svg>
+        <span>AI试戴</span>
+      </a>
+      <a href="./profile.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+        <span>我的</span>
+      </a>
+    </div>
+
+  </div>
+
+  <script src="./js/app.js"></script>
+  <script src="./js/icon-replacer.js"></script>
+  <script>
+    // 店铺数据
+    const stores = [
+      {
+        id: 1,
+        name: '花漾美甲工作室',
+        tag: '精选',
+        rating: 4.8,
+        reviewCount: 326,
+        distance: '1.2km',
+        address: '上海市静安区南京西路1266号恒隆广场',
+        price: 128,
+        color: 'linear-gradient(135deg,#f0abfc,#c4b5fd)',
+        position: { top: 40, left: 50 },
+        services: ['美甲', '美睫', '手部护理']
+      },
+      {
+        id: 2,
+        name: 'Luna美甲艺术馆',
+        tag: '',
+        rating: 4.9,
+        reviewCount: 528,
+        distance: '1.5km',
+        address: '上海市黄浦区淮海中路333号新天地广场',
+        price: 158,
+        color: 'linear-gradient(135deg,#c4b5fd,#a78bfa)',
+        position: { top: 30, left: 120 },
+        services: ['高端美甲', '日式服务', '定制款']
+      },
+      {
+        id: 3,
+        name: '蜜糖日记美甲',
+        tag: '',
+        rating: 4.7,
+        reviewCount: 189,
+        distance: '2.1km',
+        address: '上海市徐汇区衡山路880号徐家汇商圈',
+        price: 98,
+        color: 'linear-gradient(135deg,#fbcfe8,#f0abfc)',
+        position: { top: 60, right: 60 },
+        services: ['平价美甲', '快美服务', '学生优惠']
+      },
+      {
+        id: 4,
+        name: '缪斯美甲沙龙',
+        tag: '新店',
+        rating: 4.6,
+        reviewCount: 45,
+        distance: '0.8km',
+        address: '上海市静安区南京西路1788号',
+        price: 138,
+        color: 'linear-gradient(135deg,#fde68a,#fca5a5)',
+        position: { top: 50, left: 80 },
+        services: ['新店开业', '优惠活动', 'VIP服务']
+      },
+      {
+        id: 5,
+        name: '指尖花房',
+        tag: '',
+        rating: 4.8,
+        reviewCount: 267,
+        distance: '2.8km',
+        address: '上海市长宁区虹桥路1665号',
+        price: 118,
+        color: 'linear-gradient(135deg,#a7f3d0,#c4b5fd)',
+        position: { top: 80, left: 200 },
+        services: ['主题美甲', '季节限定', '设计师款']
+      }
+    ];
+
+    let currentFilter = 'distance';
+    let selectedStoreId = null;
+
+    // 渲染店铺列表
+    function renderStores(storeList) {
+      const container = document.getElementById('storeList');
+      container.innerHTML = storeList.map(store => `
+        <div class="store-card ${selectedStoreId === store.id ? 'active' : ''}" data-store-id="${store.id}" onclick="selectStore(${store.id})">
+          <div class="store-img">
+            <i class="hgi hgi-stroke hgi-store-02" style="font-size: 28px; color: rgba(255,255,255,0.7);"></i>
+          </div>
+          <div class="store-content">
+            <div>
+              <div class="store-name-row">
+                <span class="store-name">${store.name}</span>
+                ${store.tag ? `<span class="store-tag">${store.tag}</span>` : ''}
+              </div>
+              <div class="store-meta">
+                <div class="rating">
+                  <i class="hgi hgi-stroke hgi-star"></i>
+                  ${store.rating}
+                </div>
+                <span class="divider">|</span>
+                <span>${store.reviewCount}条评价</span>
+                <span class="divider">|</span>
+                <span class="distance">${store.distance}</span>
+              </div>
+              <div class="store-address">
+                <i class="hgi hgi-stroke hgi-map-pin" style="font-size: 10px;"></i>
+                ${store.address}
+              </div>
+            </div>
+            <div class="store-actions">
+              <div class="store-price">¥${store.price}<span>起</span></div>
+              <div class="store-buttons">
+                <button class="btn-sm btn-sm-secondary" onclick="event.stopPropagation(); navigateToStore(${store.id})">导航</button>
+                <button class="btn-sm btn-sm-primary" onclick="event.stopPropagation(); bookStore(${store.id})">预约</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 筛选店铺
+    function setFilter(btn, filterType) {
+      document.querySelectorAll('.filter-tag').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = filterType;
+
+      let sorted = [...stores];
+
+      switch (filterType) {
+        case 'distance':
+          sorted.sort((a, b) => parseFloat(a.distance) - parseFloat(b.distance));
+          break;
+        case 'rating':
+          sorted.sort((a, b) => b.rating - a.rating);
+          break;
+        case 'price-asc':
+          sorted.sort((a, b) => a.price - b.price);
+          break;
+        case 'services':
+          showServiceFilter();
+          return;
+      }
+
+      renderStores(sorted);
+    }
+
+    // 选择店铺
+    function selectStore(storeId) {
+      selectedStoreId = storeId;
+      renderStores(stores);
+
+      // 更新地图标记状态
+      document.querySelectorAll('.map-pin').forEach(pin => {
+        const pinId = parseInt(pin.dataset.storeId);
+        if (pinId === storeId) {
+          pin.classList.add('active');
+          pin.querySelector('.map-pin-icon').style.background = 'var(--brand-gradient)';
+          pin.querySelector('.map-pin-icon').style.borderColor = '#fff';
+          pin.querySelector('.map-pin-icon i').style.color = '#fff';
+        } else {
+          pin.classList.remove('active');
+          pin.querySelector('.map-pin-icon').style.background = '#fff';
+          pin.querySelector('.map-pin-icon').style.borderColor = 'var(--brand-primary)';
+          pin.querySelector('.map-pin-icon i').style.color = 'var(--brand-primary)';
+        }
+      });
+    }
+
+    // 地图上选择店铺
+    function selectStoreOnMap(storeId) {
+      selectStore(storeId);
+      const store = stores.find(s => s.id === storeId);
+      if (store) {
+        NailApp.Toast.info(`已选择：${store.name}`);
+
+        // 滚动到对应卡片
+        setTimeout(() => {
+          const card = document.querySelector(`.store-card[data-store-id="${storeId}"]`);
+          if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 300);
+      }
+    }
+
+    // 搜索店铺
+    function handleSearch() {
+      const keyword = document.getElementById('searchInput').value.toLowerCase();
+
+      if (!keyword) {
+        renderStores(stores);
+        return;
+      }
+
+      const filtered = stores.filter(store =>
+        store.name.toLowerCase().includes(keyword) ||
+        store.address.toLowerCase().includes(keyword) ||
+        store.services.some(s => s.toLowerCase().includes(keyword))
+      );
+
+      renderStores(filtered);
+
+      if (filtered.length === 0) {
+        document.getElementById('storeList').innerHTML = `
+          <div style="text-align: center; padding: 60px 20px 100px;">
+            <svg class="icon icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-placeholder); opacity: 0.5; display: block; margin: 0 auto 16px; width: 48px; height: 48px;"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <p style="color: var(--text-secondary); font-size: 14px;">未找到相关门店</p>
+          </div>
+        `;
+      }
+    }
+
+    // 导航到店铺
+    function navigateToStore(storeId) {
+      const store = stores.find(s => s.id === storeId);
+      NailApp.Modal.show({
+        title: '导航提示',
+        content: `<p style="text-align: center;">即将打开地图导航<br>前往「${store.name}」</p>`,
+        buttons: [
+          { text: '取消', type: 'secondary' },
+          { text: '打开导航', type: 'primary', onClick: () => {
+            NailApp.Loading.show('正在打开地图...');
+            setTimeout(() => {
+              NailApp.Loading.hide();
+              NailApp.Toast.success('地图应用已启动');
+            }, 1000);
+          }}
+        ]
+      });
+    }
+
+    // 预约店铺
+    function bookStore(storeId) {
+      const store = stores.find(s => s.id === storeId);
+      const selectedStyle = NailApp.store.state.selectedStyle;
+
+      const content = selectedStyle
+        ? `<p style="text-align: center;">预约「${store.name}」<br>体验「${selectedStyle.name}」</p>`
+        : `<p style="text-align: center;">预约「${store.name}」</p>`;
+
+      NailApp.Modal.show({
+        title: '预约服务',
+        content: content,
+        buttons: [
+          { text: '取消', type: 'secondary' },
+          { text: '确认预约', type: 'primary', onClick: () => {
+            NailApp.Loading.show('正在提交预约...');
+            setTimeout(() => {
+              NailApp.Loading.hide();
+              NailApp.Modal.show({
+                title: '预约成功',
+                content: '<p style="text-align: center; padding: 20px;">预约已提交<br>客服将尽快与您联系确认时间</p>',
+                buttons: [{ text: '我知道了', type: 'primary' }]
+              });
+            }, 1500);
+          }}
+        ]
+      });
+    }
+
+    // 更改位置
+    function changeLocation() {
+      NailApp.Modal.show({
+        title: '选择城市',
+        content: `
+          <div style="display: grid; gap: 8px;">
+            <button class="filter-tag" style="width: 100%; justify-content: center;" onclick="selectCity('上海')">上海</button>
+            <button class="filter-tag" style="width: 100%; justify-content: center;" onclick="selectCity('北京')">北京</button>
+            <button class="filter-tag" style="width: 100%; justify-content: center;" onclick="selectCity('广州')">广州</button>
+            <button class="filter-tag" style="width: 100%; justify-content: center;" onclick="selectCity('深圳')">深圳</button>
+          </div>
+        `,
+        buttons: []
+      });
+    }
+
+    function selectCity(city) {
+      document.getElementById('currentCity').textContent = city;
+      NailApp.store.state.currentLocation = city;
+      NailApp.Modal.show({
+        content: '<p style="text-align: center;">已切换至' + city + '</p>',
+        buttons: [{ text: '我知道了', type: 'primary' }]
+      });
+    }
+
+    // 显示服务筛选
+    function showServiceFilter() {
+      NailApp.Modal.show({
+        title: '筛选服务类型',
+        content: `
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; max-height: 200px; overflow-y: auto;">
+            <button class="filter-tag" onclick="filterByService('美甲')">美甲</button>
+            <button class="filter-tag" onclick="filterByService('美睫')">美睫</button>
+            <button class="filter-tag" onclick="filterByService('手部护理')">手部护理</button>
+            <button class="filter-tag" onclick="filterByService('高端服务')">高端服务</button>
+            <button class="filter-tag" onclick="filterByService('学生优惠')">学生优惠</button>
+          </div>
+        `,
+        buttons: [{ text: '关闭', type: 'secondary' }]
+      });
+    }
+
+    function filterByService(service) {
+      const filtered = stores.filter(store =>
+        store.services.some(s => s.includes(service) || service.includes(s))
+      );
+
+      renderStores(filtered);
+      NailApp.Modal.show({
+        content: `<p style="text-align: center;">找到 ${filtered.length} 家提供「${service}」的门店</p>`,
+        buttons: [{ text: '我知道了', type: 'primary', onClick: () => {
+          window.location.reload();
+        }}]
+      });
+    }
+
+    // 初始化
+    document.addEventListener('DOMContentLoaded', () => {
+      renderStores(stores);
+
+      // 检查是否有选中的款式
+      if (NailApp.store.state.selectedStyle) {
+        NailApp.Toast.info(`已选择款式：${NailApp.store.state.selectedStyle.name}`);
+      }
+    });
+  </script>
+</body>
+</html>

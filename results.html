@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>你的美甲人格</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .page { width:375px; min-height:812px; background:linear-gradient(180deg,#f3e8ff 0%,#fdf4ff 30%,#faf5ff 100%); position:relative; overflow-y:auto; overflow-x:hidden; display:block; }
+    .personality-card { background:#fff; border-radius:24px; padding:24px; box-shadow:var(--shadow-hover); margin-bottom:16px; }
+    .personality-avatar { width:100px; height:100px; border-radius:50%; background:linear-gradient(135deg,#E8A0BF,#BA90C6); margin:0 auto 16px; display:flex; align-items:center; justify-content:center; position:relative; }
+    .personality-avatar::after { content:''; position:absolute; inset:-4px; border-radius:50%; border:2px dashed rgba(186,144,198,0.3); animation:rotate 10s linear infinite; }
+    @keyframes rotate { to { transform:rotate(360deg); } }
+    .trait-tag {
+      display: inline-block;
+      padding: 8px 14px;
+      background: #fff;
+      color: var(--brand-primary);
+      margin: 4px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid #f0f0f0;
+      transition: all 0.2s;
+    }
+
+    .trait-tag:hover {
+      background: var(--bg-purple-light);
+      border-color: var(--brand-primary);
+      transform: translateY(-1px);
+    }
+    .style-card { background:#fff; border-radius:16px; overflow:hidden; box-shadow:var(--shadow-card); cursor:pointer; transition:all 0.25s; }
+    .style-card:hover { box-shadow:var(--shadow-hover); transform:translateY(-2px); }
+    .style-card:active { transform:scale(0.97); }
+    .style-img { width:100%; aspect-ratio:3/4; display:flex; align-items:center; justify-content:center; }
+    .badge-ai { position:absolute; top:8px; left:8px; background:linear-gradient(135deg,#E8A0BF,#BA90C6); color:#fff; padding:4px 10px; border-radius:12px; font-size:11px; font-weight:600; display:flex; align-items:center; gap:4px; }
+  </style>
+</head>
+<body style="background:#1a1a2e; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: auto;">
+  <div class="page">
+
+    <!-- 顶部导航 -->
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 48px 16px 12px; flex-shrink: 0;">
+      <button class="nav-btn" onclick="window.location.href='./welcome.html'" style="width: 36px; height: 36px; border-radius: 50%; background: #fff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+        <i class="hgi hgi-stroke hgi-arrow-left" style="font-size: 18px; color: var(--text-secondary);"></i>
+      </button>
+      <span style="font-size: 18px; font-weight: 600; color: var(--text-primary);">你的美甲人格</span>
+      <button onclick="shareResults()" style="width: 36px; height: 36px; border-radius: 50%; background: #fff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+        <i class="hgi hgi-stroke hgi-share-02" style="font-size: 18px; color: var(--text-secondary);"></i>
+      </button>
+    </div>
+
+    <!-- 人格结果 -->
+    <div style="padding:0 16px 80px;">
+      <div class="personality-card">
+        <div class="personality-avatar">
+          <i class="hgi hgi-stroke hgi-sparkles" style="font-size:40px; color:rgba(255,255,255,0.9);"></i>
+        </div>
+        <h2 style="font-size:24px; font-weight:700; color:var(--text-primary); text-align:center; margin-bottom:8px;" id="personalityName">优雅女神</h2>
+        <p style="font-size:14px; color:var(--text-secondary); text-align:center; margin-bottom:16px;" id="personalityDesc">你气质出众，追求精致生活，适合法式、简约风格的美甲</p>
+        <div style="text-align:center;" id="traitsContainer">
+          <span class="trait-tag">精致</span>
+          <span class="trait-tag">优雅</span>
+          <span class="trait-tag">气质</span>
+        </div>
+        <div style="margin-top:16px; padding-top:16px; border-top:1px solid #f0f0f0;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <span style="font-size:12px; color:var(--text-secondary);">偏好色系</span>
+            <span style="font-size:12px; font-weight:500; color:var(--text-primary);" id="colorPreference">紫色系</span>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="font-size:12px; color:var(--text-secondary);">适合场合</span>
+            <span style="font-size:12px; font-weight:500; color:var(--text-primary);" id="occasionTags">日常通勤</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI推荐标题 -->
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+        <i class="hgi hgi-stroke hgi-sparkles" style="font-size:16px; color:var(--brand-end);"></i>
+        <span style="font-size:15px; font-weight:600; color:var(--text-primary);">AI为你推荐的美甲</span>
+      </div>
+
+      <!-- 推荐款式列表 -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;" id="recommendationsList"></div>
+
+      <!-- 推荐理由 -->
+      <div style="margin-top:16px; padding:16px; background:#faf5ff; border-radius:16px; border:1px solid rgba(186,144,198,0.2);">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+          <i class="hgi hgi-stroke hgi-artificial-intelligence-04" style="font-size:16px; color:var(--brand-end);"></i>
+          <span style="font-size:14px; font-weight:600; color:var(--brand-end);">AI分析</span>
+        </div>
+        <p style="font-size:13px; color:var(--text-secondary); line-height:1.6;" id="aiAnalysis">根据你的风格偏好和色彩选择，推荐以上美甲款式，完美展现你的独特气质。</p>
+      </div>
+
+      <!-- 操作按钮 -->
+      <div style="margin-top:20px;">
+        <button class="btn-primary" style="width:100%; margin-bottom:12px;" onclick="saveProfile()">
+          <i class="hgi hgi-stroke hgi-diamond-02" style="margin-right:6px;"></i>保存人格档案
+        </button>
+        <button class="btn-secondary" style="width:100%;" onclick="goToTryOn()">
+          <img src="./assets/icons/图标_AI试戴.svg" style="width:16px;height:16px;display:inline;vertical-align:middle;margin-right:4px;" /> 试用推荐款式
+        </button>
+      </div>
+    </div>
+
+    <!-- 底部Tab栏 -->
+    <div class="tab-bar" style="position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 375px; z-index: 20; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);">
+      <a href="./feed.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>首页</span>
+      </a>
+      <a href="./nearby.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>发现</span>
+      </a>
+      <a href="./ai-tryon.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M9 3v4"/><path d="M5 7h4"/><path d="M19 17v4"/><path d="M23 17v4"/><path d="M19 21h4"/></svg>
+        <span>AI试戴</span>
+      </a>
+      <a href="./profile.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+        <span>我的</span>
+      </a>
+    </div>
+  </div>
+
+  <script src="./js/app.js"></script>
+  <script src="./js/icon-replacer.js"></script>
+  <script>
+    // 推荐款式数据
+    const recommendedStyles = [
+      { name: '法式优雅', price: 128, likes: 326, color: 'linear-gradient(135deg,#ede9fe,#c4b5fd)', aiReason: '经典法式线条，尽显优雅气质' },
+      { name: '极简裸色', price: 98, likes: 245, color: 'linear-gradient(135deg,#fef3c7,#fde68a)', aiReason: '自然裸色，百搭又显白' },
+      { name: '梦幻猫眼', price: 168, likes: 189, color: 'linear-gradient(135deg,#c4b5fd,#a78bfa)', aiReason: '猫眼渐变效果，神秘又迷人' },
+      { name: '简约线条', price: 118, likes: 167, color: 'linear-gradient(135deg,#f5f5f4,#e7e5e4)', aiReason: '极简几何线条，时尚不张扬' }
+    ];
+
+    // 渲染推荐列表
+    function renderRecommendations() {
+      const results = NailApp.store.state.questionnaireResults;
+      const personality = results?.personality;
+
+      if (personality) {
+        document.getElementById('personalityName').textContent = personality.name;
+        document.getElementById('personalityDesc').textContent = personality.description;
+        document.getElementById('traitsContainer').innerHTML = personality.traits.map(t =>
+          `<span class="trait-tag">${t}</span>`
+        ).join('');
+        document.getElementById('colorPreference').textContent = results.colorPreference;
+        document.getElementById('occasionTags').textContent = results.occasions.join('、');
+      }
+
+      const list = document.getElementById('recommendationsList');
+      list.innerHTML = recommendedStyles.map(style => `
+        <div class="style-card" onclick="viewStyle('${style.name}')">
+          <div style="position:relative;">
+            <div class="style-img" style="background:${style.color};">
+              <i class="hgi hgi-stroke hgi-nail-polish" style="font-size:28px; color:rgba(255,255,255,0.5);"></i>
+            </div>
+            <div class="badge-ai">
+              <i class="hgi hgi-stroke hgi-sparkles" style="font-size:10px;"></i> AI推荐
+            </div>
+          </div>
+          <div style="padding:10px 12px;">
+            <p style="font-size:13px; font-weight:500; color:var(--brand-end);">${style.name}</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+              <span style="font-size:15px; font-weight:700; color:var(--text-primary);">¥${style.price}</span>
+              <span style="font-size:11px; color:var(--text-placeholder);">♥ ${style.likes}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveProfile() {
+      NailApp.Toast.success('人格档案已保存');
+      setTimeout(() => {
+        window.location.href = './profile.html';
+      }, 1000);
+    }
+
+    function goToTryOn() {
+      window.location.href = './ai-tryon.html';
+    }
+
+    function viewStyle(styleName) {
+      NailApp.Toast.info(`正在打开${styleName}详情...`);
+      setTimeout(() => {
+        window.location.href = './feed.html';
+      }, 1000);
+    }
+
+    function shareResults() {
+      NailApp.Modal.show({
+        content: `<p style="text-align:center;padding:20px;">分享你的美甲人格给朋友吧！<br><br>美甲达人小美<br><strong>优雅女神</strong></p>`,
+        buttons: [
+          { text: '取消', type: 'secondary' },
+          { text: '复制链接', type: 'primary', onClick: () => {
+            NailApp.Toast.success('链接已复制');
+          }}
+        ]
+      });
+    }
+
+    // 页面加载时初始化
+    document.addEventListener('DOMContentLoaded', () => {
+      renderRecommendations();
+    });
+  </script>
+</body>
+</html>

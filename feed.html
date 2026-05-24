@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>首页</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .page {
+      width: 375px;
+      min-height: 812px;
+      background: var(--bg-page);
+      position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: block;
+    }
+
+    .nail-card {
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: all 0.25s;
+      break-inside: avoid;
+      margin-bottom: 12px;
+    }
+
+    .nail-card:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .nail-card:active {
+      transform: scale(0.97);
+    }
+
+    .nail-img {
+      width: 100%;
+      aspect-ratio: 3/4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .category-pill {
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      background: #fff;
+      color: var(--text-secondary);
+      border: 1px solid #f0f0f0;
+    }
+
+    .category-pill:hover {
+      border-color: var(--brand-primary);
+      color: var(--brand-primary);
+      background: var(--bg-purple-light);
+    }
+
+    .category-pill.active {
+      background: var(--brand-gradient);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 2px 8px rgba(186, 144, 198, 0.3);
+    }
+
+    .heart-btn {
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .heart-btn:hover {
+      transform: scale(1.2);
+    }
+
+    .heart-btn:active {
+      transform: scale(0.9);
+    }
+
+    .heart-btn.liked i {
+      color: #ef4444;
+    }
+
+    .heart-btn.liked {
+      animation: heart-pop 0.3s ease;
+    }
+
+    @keyframes heart-pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body style="background: #1a1a2e; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: auto;">
+  <div class="page">
+
+    <!-- 顶部 -->
+    <div style="padding: 48px 16px 8px; display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
+      <div class="search-box" style="flex: 1;">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-placeholder);"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" placeholder="搜索美甲款式..." />
+      </div>
+      <button style="width: 36px; height: 36px; border-radius: 50%; background: #fff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--shadow-card);">
+        <svg class="icon icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-secondary);"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      </button>
+    </div>
+
+    <!-- 分类标签 -->
+    <div style="display: flex; gap: 8px; padding: 8px 16px; overflow-x: auto; flex-shrink: 0;" id="categories">
+      <span class="category-pill active" onclick="filterCategory(this)">推荐</span>
+      <span class="category-pill" onclick="filterCategory(this)">法式</span>
+      <span class="category-pill" onclick="filterCategory(this)">猫眼</span>
+      <span class="category-pill" onclick="filterCategory(this)">渐变</span>
+      <span class="category-pill" onclick="filterCategory(this)">简约</span>
+      <span class="category-pill" onclick="filterCategory(this)">日系</span>
+      <span class="category-pill" onclick="filterCategory(this)">新娘</span>
+    </div>
+
+    <!-- 瀑布流 -->
+    <div style="padding: 8px 16px 80px; column-count: 2; column-gap: 12px;" id="feedGrid"></div>
+
+    <!-- 底部Tab栏 -->
+    <div class="tab-bar" style="position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 375px; z-index: 20; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);">
+      <a href="./feed.html" class="tab-item active">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>首页</span>
+      </a>
+      <a href="./nearby.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>发现</span>
+      </a>
+      <a href="./ai-tryon.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M9 3v4"/><path d="M5 7h4"/><path d="M19 17v4"/><path d="M23 17v4"/><path d="M19 21h4"/></svg>
+        <span>AI试戴</span>
+      </a>
+      <a href="./profile.html" class="tab-item">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+        <span>我的</span>
+      </a>
+    </div>
+
+  </div>
+
+  <script src="./js/app.js"></script>
+  <script>
+    const nails = [
+      { id: 1, name: '极光猫眼', price: 128, likes: 326, color: 'linear-gradient(135deg,#c4b5fd,#818cf8)', h: 160 },
+      { id: 2, name: '樱花法式', price: 98, likes: 245, color: 'linear-gradient(135deg,#fbcfe8,#f9a8d4)', h: 200 },
+      { id: 3, name: '星空渐变', price: 158, likes: 189, color: 'linear-gradient(135deg,#312e81,#7c3aed)', h: 180 },
+      { id: 4, name: '奶茶裸色', price: 88, likes: 412, color: 'linear-gradient(135deg,#fde68a,#f0abfc)', h: 150 },
+      { id: 5, name: '冰透果冻', price: 118, likes: 167, color: 'linear-gradient(135deg,#a7f3d0,#6ee7b7)', h: 190 },
+      { id: 6, name: '复古琥珀', price: 138, likes: 203, color: 'linear-gradient(135deg,#fbbf24,#d97706)', h: 170 },
+      { id: 7, name: '蝴蝶结甜心', price: 148, likes: 298, color: 'linear-gradient(135deg,#fca5a5,#f0abfc)', h: 185 },
+      { id: 8, name: '银河碎钻', price: 168, likes: 156, color: 'linear-gradient(135deg,#e2e8f0,#a78bfa)', h: 165 },
+    ];
+
+    function renderFeed() {
+      document.getElementById('feedGrid').innerHTML = nails.map(n => {
+        const isFav = NailApp.store.isFavorite(n.id);
+        return `
+        <div class="nail-card">
+          <div class="nail-img" style="background: ${n.color}; height: ${n.h}px;">
+            <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: rgba(255,255,255,0.5);"><path d="M9 2h6v4H9z"/><path d="M12 6v16"/><path d="M9 22h6"/><path d="M9 8h6"/></svg>
+          </div>
+          <div style="padding: 10px 12px;">
+            <p style="font-size: 13px; font-weight: 500; color: var(--brand-primary);">${n.name}</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+              <span style="font-size: 15px; font-weight: 700; color: var(--text-primary);">¥${n.price}</span>
+              <span class="heart-btn ${isFav ? 'liked' : ''}" data-id="${n.id}" onclick="event.stopPropagation(); toggleHeart(this, ${JSON.stringify(n).replace(/"/g, '&quot;')})">
+                <svg class="icon icon-md" viewBox="0 0 24 24" fill="${isFav ? '#ef4444' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: ${isFav ? '#ef4444' : 'var(--text-placeholder)'};"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    function toggleHeart(el, nail) {
+      const isLiked = el.classList.contains('liked');
+
+      if (isLiked) {
+        el.classList.remove('liked');
+        el.querySelector('svg').setAttribute('fill', 'none');
+        el.querySelector('svg').style.color = 'var(--text-placeholder)';
+        NailApp.store.setFavorite(nail, false);
+      } else {
+        el.classList.add('liked');
+        el.querySelector('svg').setAttribute('fill', '#ef4444');
+        el.querySelector('svg').style.color = '#ef4444';
+        NailApp.store.setFavorite(nail, true);
+      }
+    }
+
+    function filterCategory(el) {
+      document.querySelectorAll('.category-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      renderFeed();
+    }
+
+    document.addEventListener('DOMContentLoaded', renderFeed);
+  </script>
+  <script src="./js/icon-replacer.js"></script>
+</body>
+</html>

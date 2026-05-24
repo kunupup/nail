@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智甲星选 - 欢迎页</title>
+  <link rel="stylesheet" href="./styles.css" />
+  
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+      background: linear-gradient(180deg, #E8A0BF 0%, #f0e0f5 30%, #f3e8ff 60%, #faf5ff 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: auto;
+    }
+
+    .welcome-page {
+      width: 375px;
+      min-height: 812px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 24px 48px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    /* 装饰圆圈 */
+    .decoration-circle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.3;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .circle-1 {
+      width: 280px;
+      height: 280px;
+      background: linear-gradient(135deg, #E8A0BF, transparent);
+      top: -80px;
+      right: -60px;
+      animation-delay: 0s;
+    }
+
+    .circle-2 {
+      width: 180px;
+      height: 180px;
+      background: linear-gradient(135deg, #BA90C6, transparent);
+      bottom: 200px;
+      left: -80px;
+      animation-delay: 2s;
+    }
+
+    .circle-3 {
+      width: 120px;
+      height: 120px;
+      background: linear-gradient(135deg, #F0ABFC, transparent);
+      top: 200px;
+      left: -40px;
+      animation-delay: 4s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      33% { transform: translate(20px, -20px) rotate(5deg); }
+      66% { transform: translate(-10px, 10px) rotate(-3deg); }
+    }
+
+    /* 星星装饰 */
+    .sparkle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: #fff;
+      border-radius: 50%;
+      animation: twinkle 2s ease-in-out infinite;
+    }
+
+    .sparkle::before,
+    .sparkle::after {
+      content: '';
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+    }
+
+    .sparkle::before { width: 4px; height: 4px; top: -6px; left: 0; }
+    .sparkle::after { width: 4px; height: 4px; top: 0; left: -6px; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* Logo区域 */
+    .logo-section {
+      margin-top: 60px;
+      text-align: center;
+      z-index: 10;
+      animation: fadeInDown 0.8s ease-out;
+    }
+
+    .logo-icon {
+      width: 72px;
+      height: 72px;
+      background: linear-gradient(135deg, rgba(232, 160, 191, 0.3), rgba(186, 144, 198, 0.3));
+      backdrop-filter: blur(12px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 8px 32px rgba(186, 144, 198, 0.3);
+    }
+
+    .logo-icon i {
+      font-size: 36px;
+      color: #fff;
+    }
+
+    .brand-name {
+      font-size: 32px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 2px;
+      text-shadow: 0 2px 8px rgba(186, 144, 198, 0.4);
+    }
+
+    .brand-slogan {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.85);
+      margin-top: 8px;
+      letter-spacing: 4px;
+    }
+
+    /* 主展示区 */
+    .showcase-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      z-index: 10;
+      animation: fadeIn 1s ease-out 0.3s backwards;
+    }
+
+    .showcase-card {
+      width: 280px;
+      height: 320px;
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(16px);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      box-shadow: 0 16px 48px rgba(186, 144, 198, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .showcase-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(232, 160, 191, 0.2), rgba(186, 144, 198, 0.2));
+      animation: shimmer 3s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 0.6; }
+    }
+
+    .showcase-icon {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #E8A0BF, #BA90C6);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(186, 144, 198, 0.4);
+      position: relative;
+      z-index: 1;
+    }
+
+    .showcase-icon i {
+      font-size: 40px;
+      color: #fff;
+    }
+
+    .showcase-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .showcase-desc {
+      font-size: 13px;
+      color: #666;
+      text-align: center;
+      line-height: 1.6;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 按钮区域 */
+    .cta-section {
+      width: 100%;
+      padding-bottom: 20px;
+      z-index: 10;
+      animation: fadeInUp 0.8s ease-out 0.6s backwards;
+    }
+
+    .btn-main {
+      width: 100%;
+      height: 56px;
+      background: linear-gradient(135deg, #E8A0BF, #BA90C6);
+      border: none;
+      border-radius: 28px;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 24px rgba(186, 144, 198, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-main:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(186, 144, 198, 0.5);
+    }
+
+    .btn-main:active {
+      transform: scale(0.97);
+      box-shadow: 0 4px 12px rgba(186, 144, 198, 0.3);
+    }
+
+    .btn-skip {
+      width: 100%;
+      height: 48px;
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-skip:hover {
+      color: #fff;
+    }
+
+    /* 功能标签 - 简洁无边框设计 */
+    .feature-tags {
+      display: flex;
+      gap: 10px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .feature-tag {
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(8px);
+      border: none;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3);
+    }
+
+    .feature-tag.ai {
+      color: #BA90C6;
+    }
+
+    .feature-tag.ai:hover {
+      background: rgba(255, 255, 255, 0.85);
+      transform: translateY(-1px);
+    }
+
+    .feature-tag.recommend {
+      color: #BA90C6;
+    }
+
+    .feature-tag.recommend:hover {
+      background: rgba(255, 255, 255, 0.85);
+      transform: translateY(-1px);
+    }
+
+    .feature-tag.trend {
+      color: #9333EA;
+    }
+
+    .feature-tag.trend:hover {
+      background: rgba(255, 255, 255, 0.85);
+      transform: translateY(-1px);
+    }
+
+    /* 步骤指示 */
+    .steps-hint {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .steps-hint i {
+      color: #fff;
+      margin-right: 4px;
+    }
+
+    /* 动画关键帧 */
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 响应式 */
+    @media (max-width: 375px) {
+      .welcome-page {
+        width: 100%;
+        height: 100vh;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="welcome-page">
+
+    <!-- 装饰圆圈 -->
+    <div class="decoration-circle circle-1"></div>
+    <div class="decoration-circle circle-2"></div>
+    <div class="decoration-circle circle-3"></div>
+
+    <!-- 星星装饰 -->
+    <div class="sparkle" style="top: 15%; left: 20%;"></div>
+    <div class="sparkle" style="top: 25%; right: 15%; animation-delay: 0.5s;"></div>
+    <div class="sparkle" style="top: 35%; left: 25%; animation-delay: 1s;"></div>
+    <div class="sparkle" style="top: 45%; right: 20%; animation-delay: 1.5s;"></div>
+    <div class="sparkle" style="top: 55%; left: 10%; animation-delay: 2s;"></div>
+
+    <!-- Logo区域 -->
+    <div class="logo-section">
+      <div class="logo-icon">
+        <i class="hgi hgi-stroke hgi-nail-polish"></i>
+      </div>
+      <h1 class="brand-name">智甲星选</h1>
+      <p class="brand-slogan">发现你的专属美甲风格</p>
+    </div>
+
+    <!-- 主展示区 -->
+    <div class="showcase-area">
+      <div class="showcase-card">
+        <div class="showcase-icon">
+          <i class="hgi hgi-stroke hgi-sparkles"></i>
+        </div>
+        <h2 class="showcase-title">AI智能推荐</h2>
+        <p class="showcase-desc">通过简单测试<br>发现最适合你的美甲风格</p>
+      </div>
+    </div>
+
+    <!-- 按钮区域 -->
+    <div class="cta-section">
+      <button class="btn-main" onclick="startTest()">
+        <i class="hgi hgi-stroke hgi-sparkles"></i>
+        开始测试
+      </button>
+      <button class="btn-skip" onclick="skipTest()">
+        跳过测试，直接探索
+      </button>
+
+      <!-- 功能标签 - 无边框设计 -->
+      <div class="feature-tags">
+        <div class="feature-tag ai">
+          <i class="hgi hgi-stroke hgi-artificial-intelligence-04"></i>
+          AI智能分析
+        </div>
+        <div class="feature-tag recommend">
+          <i class="hgi hgi-stroke hgi-star"></i>
+          个性化推荐
+        </div>
+        <div class="feature-tag trend">
+          <i class="hgi hgi-stroke hgi-trending-up"></i>
+          潮流趋势
+        </div>
+      </div>
+
+      <div class="steps-hint">
+        <i class="hgi hgi-stroke hgi-circle-check"></i>
+        3步发现你的美甲人格
+      </div>
+    </div>
+
+  </div>
+
+  <script src="./js/app.js"></script>
+  <script src="./js/icon-replacer.js"></script>
+  <script>
+    function startTest() {
+      const results = NailApp.store.state.questionnaireResults;
+      if (results) {
+        NailApp.Modal.show({
+          title: '已有测试结果',
+          content: '<p style="text-align:center;padding:16px;">你之前已经完成过美甲风格测试<br>要查看结果还是重新测试？</p>',
+          buttons: [
+            { text: '重新测试', type: 'secondary', onClick: () => {
+              window.location.href = './questionnaire.html';
+            }},
+            { text: '查看结果', type: 'primary', onClick: () => {
+              window.location.href = './results.html';
+            }}
+          ]
+        });
+      } else {
+        window.location.href = './questionnaire.html';
+      }
+    }
+
+    function skipTest() {
+      NailApp.store.setFirstVisit(false);
+      window.location.href = './feed.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const isFirstVisit = NailApp.store.state.isFirstVisit;
+      if (!isFirstVisit) {
+        setTimeout(() => {
+          document.querySelector('.showcase-title').textContent = '欢迎回来';
+          document.querySelector('.showcase-desc').textContent = '继续探索属于你的美甲世界';
+        }, 1000);
+      }
+    });
+  </script>
+</body>
+</html>
